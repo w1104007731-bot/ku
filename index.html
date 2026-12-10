@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>简单待办事项</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    padding: 24px;
+  }
+  h1 { margin: 0 0 20px; font-size: 24px; text-align: center; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  button {
+    padding: 12px 18px;
+    background: #0066ff;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover { background: #0052cc; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+  }
+  li:last-child { border-bottom: none; }
+  .text { flex: 1; }
+  .done .text { text-decoration: line-through; color: #888; }
+  .del {
+    background: #ff4d4f;
+    padding: 6px 10px;
+    font-size: 14px;
+    margin-left: 10px;
+  }
+  .empty { text-align: center; color: #999; padding: 20px 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>我的待办事项</h1>
+  <div class="input-row">
+    <input id="task" placeholder="输入新任务，按回车添加..." autofocus>
+    <button onclick="addTask()">添加</button>
+  </div>
+  <ul id="list"></ul>
+  <div id="empty" class="empty">暂无任务，添加一个吧～</div>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+
+  function save() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    render();
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    const empty = document.getElementById('empty');
+    list.innerHTML = '';
+    if (tasks.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    tasks.forEach((t, i) => {
+      const li = document.createElement('li');
+      if (t.done) li.classList.add('done');
+      li.innerHTML = `
+        <span class="text" onclick="toggle(${i})">${t.text}</span>
+        <button class="del" onclick="del(${i})">删除</button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function addTask() {
+    const input = document.getElementById('task');
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.push({ text, done: false });
+    input.value = '';
+    save();
+  }
+
+  function toggle(i) {
+    tasks[i].done = !tasks[i].done;
+    save();
+  }
+
+  function del(i) {
+    tasks.splice(i, 1);
+    save();
+  }
+
+  document.getElementById('task').addEventListener('keypress', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  render();
+</script>
+</body>
+</html>
